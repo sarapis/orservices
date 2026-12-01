@@ -24,6 +24,7 @@ In-memory SQLite (see `phpunit.xml`). `tests/Feature/ExampleTest` is an old fail
   `manyc`, `development`, dependabot) are historical.
 - **The live site (resources.mutualaid.nyc) runs `sarapis/orservices-manyc`, not this repo.**
   Fixes here usually need porting there.
-- ⚠️ `.github/workflows/master_orservices-test.yml` deploys every push to `master` to an old
-  Azure web app on PHP 7.4. Check with Devin before merging to master.
+- `.github/workflows/master_orservices-test.yml` (2022) targets an Azure web app
+  `orservices-test` that no longer exists (its hostname is NXDOMAIN). Every push to `master`
+  runs it and it fails in seconds on deprecated actions; it deploys nothing.
 - Never merge, deploy or touch the production box without Devin's go-ahead.
