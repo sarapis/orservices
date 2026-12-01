@@ -235,11 +235,7 @@ class AddressController extends Controller
             $file = CsvImport::upload($request, 'csv_file');
             CsvImport::assertColumns(new AddressImport, $file);
 
-            Address::truncate();
-            LocationAddress::truncate();
-            ServiceAddress::truncate();
-
-            Excel::import(new AddressImport, $file);
+            CsvImport::replace([Address::class, LocationAddress::class, ServiceAddress::class], new AddressImport, $file);
 
             $date = Carbon::now();
             $csv_source = CSV_Source::where('name', '=', 'Address')->first();

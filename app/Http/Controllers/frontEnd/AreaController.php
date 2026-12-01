@@ -21,9 +21,7 @@ class AreaController extends Controller
             $file = CsvImport::upload($request, 'csv_file');
             CsvImport::assertColumns(new AreaImport, $file);
 
-            Area::truncate();
-
-            Excel::import(new AreaImport, $file);
+            CsvImport::replace([Area::class], new AreaImport, $file);
 
             $date = Carbon::now();
             $csv_source = CSV_Source::where('name', '=', 'Service_areas')->first();

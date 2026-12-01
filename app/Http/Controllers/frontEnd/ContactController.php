@@ -193,9 +193,7 @@ class ContactController extends Controller
             $file = CsvImport::upload($request, 'csv_file');
             CsvImport::assertColumns(new ContactImport, $file);
 
-            Contact::truncate();
-            ServiceContact::truncate();
-            Excel::import(new ContactImport, $file);
+            CsvImport::replace([Contact::class, ServiceContact::class], new ContactImport, $file);
 
             $date = Carbon::now();
             $csv_source = CSV_Source::where('name', '=', 'Contacts')->first();

@@ -250,11 +250,7 @@ class ScheduleController extends Controller
             $file = CsvImport::upload($request, 'csv_file');
             CsvImport::assertColumns(new ScheduleImport, $file);
 
-            Schedule::truncate();
-            ServiceSchedule::truncate();
-            LocationSchedule::truncate();
-
-            Excel::import(new ScheduleImport, $file);
+            CsvImport::replace([Schedule::class, ServiceSchedule::class, LocationSchedule::class], new ScheduleImport, $file);
 
             $date = Carbon::now();
             $csv_source = CSV_Source::where('name', '=', 'Regular_schedules')->first();

@@ -296,9 +296,7 @@ class TaxonomyController extends Controller
             $file = CsvImport::upload($request, 'csv_file');
             CsvImport::assertColumns(new ServiceTaxonomyImport, $file);
 
-            ServiceTaxonomy::truncate();
-
-            Excel::import(new ServiceTaxonomyImport, $file);
+            CsvImport::replace([ServiceTaxonomy::class], new ServiceTaxonomyImport, $file);
 
             $date = date("Y/m/d H:i:s");
             $csv_source = CSV_Source::where('name', '=', 'Services_taxonomy')->first();

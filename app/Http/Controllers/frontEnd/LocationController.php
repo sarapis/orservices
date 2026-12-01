@@ -357,9 +357,7 @@ class LocationController extends Controller
             $file = CsvImport::upload($request, 'csv_file');
             CsvImport::assertColumns(new LocationImport, $file);
 
-            Location::truncate();
-
-            Excel::import(new LocationImport, $file);
+            CsvImport::replace([Location::class], new LocationImport, $file);
 
             $date = Carbon::now();
             $csv_source = CSV_Source::where('name', '=', 'Locations')->first();

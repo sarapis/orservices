@@ -3698,10 +3698,7 @@ class ServiceController extends Controller
             $file = CsvImport::upload($request, 'csv_file');
             CsvImport::assertColumns(new Services, $file);
 
-            Service::truncate();
-            ServiceOrganization::truncate();
-
-            Excel::import(new Services, $file);
+            CsvImport::replace([Service::class, ServiceOrganization::class], new Services, $file);
 
             $date = Carbon::now();
             $csv_source = CSV_Source::where('name', '=', 'Services')->first();
@@ -3743,9 +3740,7 @@ class ServiceController extends Controller
             $file = CsvImport::upload($request, 'csv_file');
             CsvImport::assertColumns(new ServiceLocationImport, $file);
 
-            ServiceLocation::truncate();
-
-            Excel::import(new ServiceLocationImport, $file);
+            CsvImport::replace([ServiceLocation::class], new ServiceLocationImport, $file);
 
             $date = Carbon::now();
             $csv_source = CSV_Source::where('name', '=', 'Services_location')->first();

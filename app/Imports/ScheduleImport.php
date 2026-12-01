@@ -26,12 +26,13 @@ class ScheduleImport implements ToModel, WithHeadingRow
         $schedules = null;
         if (empty($row['name'])) {
             if (isset($row['service_id']) && ($row['opens'] && isset($row['closes']) || isset($row['weekday']))) {
-                $schedules = Schedule::where('services', $row['service_id'])->where('opens', $row['opens'])->where('closes', $row['closes'])->orWhereRaw('FIND_IN_SET(?, weekday)', [$row['weekday']])->first();
+                // The OR is grouped so a match is always within this service, never another one's schedule.
+                $schedules = Schedule::where('services', $row['service_id'])->where(fn ($q) => $q->where('opens', $row['opens'])->where('closes', $row['closes'])->orWhereRaw('FIND_IN_SET(?, weekday)', [$row['weekday']]))->first();
             } else if (isset($row['location_id']) && ($row['opens'] && isset($row['closes']) || isset($row['weekday']))) {
                 if ((isset($row['opens']) && isset($row['closes'])) && $row['opens'] && $row['closes']) {
-                    $schedules = Schedule::where('locations', $row['location_id'])->where('opens', $row['opens'])->where('closes', $row['closes'])->orWhereRaw('FIND_IN_SET(?, weekday)', [$row['weekday']])->first();
+                    $schedules = Schedule::where('locations', $row['location_id'])->where(fn ($q) => $q->where('opens', $row['opens'])->where('closes', $row['closes'])->orWhereRaw('FIND_IN_SET(?, weekday)', [$row['weekday']]))->first();
                 } else {
-                    $schedules = Schedule::where('locations', $row['location_id'])->whereNotNull('schedule_closed')->orWhereRaw('FIND_IN_SET(?, weekday)', [$row['weekday']])->first();
+                    $schedules = Schedule::where('locations', $row['location_id'])->where(fn ($q) => $q->whereNotNull('schedule_closed')->orWhereRaw('FIND_IN_SET(?, weekday)', [$row['weekday']]))->first();
                 }
             }
         }
@@ -40,7 +41,7 @@ class ScheduleImport implements ToModel, WithHeadingRow
             // $schedules->closes = $row['closes'];
             if ($row['opens'] != 'Closed' && $row['opens'] != 'Holiday') {
                 $schedules->opens = isset($row['opens']) && $row['opens'] ? $row['opens'] : $schedules->opens;
-                $schedules->closes = isset($row['opens']) && $row['opens'] ? $row['opens'] : $schedules->closes;
+                $schedules->closes = isset($row['closes']) && $row['closes'] ? $row['closes'] : $schedules->closes;
             }
             $schedules->services = $row['service_id'];
             $schedules->locations = $row['location_id'];

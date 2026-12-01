@@ -457,10 +457,7 @@ class OrganizationController extends Controller
             $file = CsvImport::upload($request, 'csv_file');
             CsvImport::assertColumns(new OrganizationImport, $file);
 
-            Organization::truncate();
-            OrganizationDetail::truncate();
-
-            Excel::import(new OrganizationImport, $file);
+            CsvImport::replace([Organization::class, OrganizationDetail::class], new OrganizationImport, $file);
 
             $date = Carbon::now();
             $csv_source = CSV_Source::where('name', '=', 'Organizations')->first();
