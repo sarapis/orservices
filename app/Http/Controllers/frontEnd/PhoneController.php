@@ -319,11 +319,7 @@ class PhoneController extends Controller
             $file = CsvImport::upload($request, 'csv_file');
             CsvImport::assertColumns(new PhoneImport, $file);
 
-            Phone::truncate();
-            ServicePhone::truncate();
-            LocationPhone::truncate();
-
-            Excel::import(new PhoneImport, $file);
+            CsvImport::replace([Phone::class, ServicePhone::class, LocationPhone::class], new PhoneImport, $file);
 
             $date = Carbon::now();
             $csv_source = CSV_Source::where('name', '=', 'Phones')->first();

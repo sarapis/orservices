@@ -23,9 +23,7 @@ class AccessibilityController extends Controller
             $file = CsvImport::upload($request, 'csv_file');
             CsvImport::assertColumns(new AccessibilityImport, $file);
 
-            Accessibility::truncate();
-
-            Excel::import(new AccessibilityImport, $file);
+            CsvImport::replace([Accessibility::class], new AccessibilityImport, $file);
 
             $date = Carbon::now();
             $csv_source = CSV_Source::where('name', '=', 'Accessibility_for_disabilites')->first();

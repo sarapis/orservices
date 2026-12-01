@@ -27,9 +27,7 @@ class LanguageController extends Controller
             $file = CsvImport::upload($request, 'csv_file');
             CsvImport::assertColumns(new LanguageImport, $file);
 
-            Language::truncate();
-
-            Excel::import(new LanguageImport, $file);
+            CsvImport::replace([Language::class], new LanguageImport, $file);
 
             $date = Carbon::now();
             $csv_source = CSV_Source::where('name', '=', 'Languages')->first();
